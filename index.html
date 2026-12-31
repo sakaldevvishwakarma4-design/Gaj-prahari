@@ -3,17 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gaj-Prahari</title><link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2e7d32">
+<title>Gaj-Prahari</title>
 <style>
 body{font-family:sans-serif;background:#e8f5e9;margin:0;padding:20px;text-align:center}
 h1{color:#1b5e20}
 input,select{width:90%;padding:14px;margin:8px 0;font-size:17px;border-radius:10px;border:1px solid #999;background:white}
 button{width:95%;padding:16px;margin:10px 0;font-size:18px;border:0;border-radius:12px;background:#2e7d32;color:white}
-.wa{background:#25d366}.home{background:#6d4c41}.siren{background:#c62828;font-size:22px}
+.wa{background:#25d366}.home{background:#6d4c41}.siren{background:#c62828;font-size:22px}.compass{background:#1565c0}
 iframe{width:95%;height:300px;border:0;border-radius:12px;margin-top:10px}
 img{width:95%;border-radius:12px;margin-top:10px;display:none}
 #warn{color:#c62828;font-size:20px;font-weight:bold}
+#dirText{font-size:20px;font-weight:bold;color:#1565c0}
 </style>
 </head>
 <body>
@@ -39,12 +41,20 @@ img{width:95%;border-radius:12px;margin-top:10px;display:none}
 <option>Haathi 500 meter door hai</option>
 <option>Haathi 1 km se zyada door hai</option>
 </select>
+
+<button class="compass" onclick="startCompass()">🧭 Disha Apne Aap Lo</button>
+<p id="dirText">Disha abhi nahi li</p>
 <select id="dir">
 <option>Uttar disha me</option>
-<option>Dakshin disha me</option>
+<option>Uttar-Purab disha me</option>
 <option>Purab disha me</option>
+<option>Dakshin-Purab disha me</option>
+<option>Dakshin disha me</option>
+<option>Dakshin-Pashchim disha me</option>
 <option>Pashchim disha me</option>
+<option>Uttar-Pashchim disha me</option>
 </select>
+<p>Phone ko haathi ki taraf ghumao, disha apne aap badlegi</p>
 
 <input type="file" id="photo" accept="image/*" capture="environment" onchange="showPhoto()">
 <img id="preview">
@@ -72,6 +82,24 @@ function siren(){
   o.start(ctx.currentTime+i*0.4);
   o.stop(ctx.currentTime+i*0.4+0.35);
  }
+}
+async function startCompass(){
+ if(typeof DeviceOrientationEvent!=="undefined" && DeviceOrientationEvent.requestPermission){
+  try{await DeviceOrientationEvent.requestPermission();}catch(e){}
+ }
+ document.getElementById("dirText").innerText="Phone ko haathi ki taraf ghumao 🧭";
+ window.addEventListener("deviceorientationabsolute",updateDir,true);
+ window.addEventListener("deviceorientation",updateDir,true);
+}
+function updateDir(e){
+ let h=null;
+ if(e.webkitCompassHeading!==undefined) h=e.webkitCompassHeading;
+ else if(e.alpha!==null) h=360-e.alpha;
+ if(h===null) return;
+ let names=["Uttar disha me","Uttar-Purab disha me","Purab disha me","Dakshin-Purab disha me","Dakshin disha me","Dakshin-Pashchim disha me","Pashchim disha me","Uttar-Pashchim disha me"];
+ let i=Math.round(h/45)%8;
+ document.getElementById("dir").selectedIndex=i;
+ document.getElementById("dirText").innerText="🧭 "+names[i]+" ("+Math.round(h)+"°)";
 }
 function saveHome(){
  navigator.geolocation.getCurrentPosition(function(p){
