@@ -6,6 +6,8 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2e7d32">
 <title>Gaj-Prahari</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 body{font-family:sans-serif;background:#e8f5e9;margin:0;padding:20px;text-align:center}
 h1{color:#1b5e20}
@@ -13,10 +15,10 @@ input,select{width:90%;padding:14px;margin:8px 0;font-size:17px;border-radius:10
 button{width:95%;padding:16px;margin:10px 0;font-size:18px;border:0;border-radius:12px;background:#2e7d32;color:white}
 .wa{background:#25d366}.home{background:#6d4c41}.siren{background:#c62828}.compass{background:#1565c0}
 .big{background:#c62828;font-size:23px;padding:22px}
-iframe{width:95%;height:300px;border:0;border-radius:12px;margin-top:10px}
+#map{width:95%;height:350px;border-radius:12px;margin:10px auto;z-index:1}
 img{width:95%;border-radius:12px;margin-top:10px;display:none}
 #warn{color:#c62828;font-size:20px;font-weight:bold}
-#dirText{font-size:20px;font-weight:bold;color:#1565c0}
+#dirText,#distText{font-size:20px;font-weight:bold;color:#1565c0}
 </style>
 </head>
 <body>
@@ -36,6 +38,11 @@ img{width:95%;border-radius:12px;margin-top:10px;display:none}
 <option>2-5 Haathi</option>
 <option>5 se zyada Haathi</option>
 </select>
+
+<p><b>👇 Map par haathi wali jagah tap karo, doori apne aap aayegi</b></p>
+<div id="map"></div>
+<p id="distText">Doori abhi nahi nikli</p>
+<p id="dirText">Disha abhi nahi li</p>
 <select id="dist">
 <option>Haathi 50 meter door hai</option>
 <option>Haathi 100 meter door hai</option>
@@ -43,9 +50,6 @@ img{width:95%;border-radius:12px;margin-top:10px;display:none}
 <option>Haathi 500 meter door hai</option>
 <option>Haathi 1 km se zyada door hai</option>
 </select>
-
-<button class="compass" onclick="startCompass()">🧭 Disha Apne Aap Lo</button>
-<p id="dirText">Disha abhi nahi li</p>
 <select id="dir">
 <option>Uttar disha me</option>
 <option>Uttar-Purab disha me</option>
@@ -56,35 +60,68 @@ img{width:95%;border-radius:12px;margin-top:10px;display:none}
 <option>Pashchim disha me</option>
 <option>Uttar-Pashchim disha me</option>
 </select>
-<p>Phone ko haathi ki taraf ghumao, disha apne aap badlegi</p>
+<button class="compass" onclick="startCompass()">🧭 Ya Phone Ghumakar Disha Lo</button>
 
 <input type="file" id="photo" accept="image/*" capture="environment" onchange="showPhoto()">
 <img id="preview">
 
 <button onclick="getLocation()">📍 Meri Location Lo</button>
 <p id="loc">Location abhi nahi li</p>
-<iframe id="map" src="https://www.openstreetmap.org/export/embed.html?bbox=81.5,23.5,82.5,24.5&layer=mapnik"></iframe>
 
 <button class="wa" onclick="sendWhatsApp()">💬 WhatsApp Par Alert Bhejo</button>
 <button onclick="sharePhoto()">📷 Photo Share Karo</button>
 
 <script>
-let lat="", lon="";
+let lat="", lon="", eLat="", eLon="", autoDist="";
+let map=L.map("map").setView([23.8,82.0],13);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+let myMark=null, eMark=null;
+
 document.getElementById("name").value=localStorage.getItem("myName")||"";
 document.getElementById("village").value=localStorage.getItem("myVillage")||"";
 if(localStorage.getItem("homeLat")){
  document.getElementById("homeText").innerText="Ghar ki location save hai ✅";
+}
+getLocation();
+
+map.on("click",function(e){
+ eLat=e.latlng.lat; eLon=e.latlng.lng;
+ if(eMark) map.removeLayer(eMark);
+ eMark=L.marker([eLat,eLon]).addTo(map).bindPopup("🐘 Haathi yaha hai").openPopup();
+ calcDistDir();
+});
+function metersBetween(a,b,c,d){
+ let R=6371000, dLat=(c-a)*Math.PI/180, dLon=(d-b)*Math.PI/180;
+ let x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+ return Math.round(R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x)));
+}
+function calcDistDir(){
+ if(!lat){alert("Pehle location aane do");return;}
+ let d=metersBetween(lat,lon,eLat,eLon);
+ autoDist=d>=1000 ? "Haathi "+(d/1000).toFixed(1)+" km door hai" : "Haathi "+d+" meter door hai";
+ document.getElementById("distText").innerText="🐘 "+autoDist;
+ let y=Math.sin((eLon-lon)*Math.PI/180)*Math.cos(eLat*Math.PI/180);
+ let x=Math.cos(lat*Math.PI/180)*Math.sin(eLat*Math.PI/180)-Math.sin(lat*Math.PI/180)*Math.cos(eLat*Math.PI/180)*Math.cos((eLon-lon)*Math.PI/180);
+ let brg=(Math.atan2(y,x)*180/Math.PI+360)%360;
+ let names=["Uttar disha me","Uttar-Purab disha me","Purab disha me","Dakshin-Purab disha me","Dakshin disha me","Dakshin-Pashchim disha me","Pashchim disha me","Uttar-Pashchim disha me"];
+ let i=Math.round(brg/45)%8;
+ document.getElementById("dir").selectedIndex=i;
+ document.getElementById("dirText").innerText="🧭 "+names[i]+" ("+Math.round(brg)+"°)";
+ if(d<=200){
+  document.getElementById("warn").innerText="⚠️ KHATRA! Haathi sirf "+d+" meter door hai!";
+  if(navigator.vibrate) navigator.vibrate([500,200,500]);
+ }
 }
 function saveInfo(){
  localStorage.setItem("myName",document.getElementById("name").value);
  localStorage.setItem("myVillage",document.getElementById("village").value);
 }
 function oneTap(){
- siren();
- startCompass();
+ siren(); startCompass();
  document.getElementById("warn").innerText="⏳ Location le rahe hain, phone haathi ki taraf rakho...";
  navigator.geolocation.getCurrentPosition(function(p){
   lat=p.coords.latitude; lon=p.coords.longitude;
+  if(eLat) calcDistDir();
   setTimeout(function(){
    location.href="https://wa.me/?text="+encodeURIComponent(makeMsg());
   },1500);
@@ -96,21 +133,19 @@ function siren(){
  for(let i=0;i<6;i++){
   let o=ctx.createOscillator(), g=ctx.createGain();
   o.connect(g); g.connect(ctx.destination);
-  o.frequency.value=i%2?700:1100;
-  g.gain.value=0.3;
-  o.start(ctx.currentTime+i*0.4);
-  o.stop(ctx.currentTime+i*0.4+0.35);
+  o.frequency.value=i%2?700:1100; g.gain.value=0.3;
+  o.start(ctx.currentTime+i*0.4); o.stop(ctx.currentTime+i*0.4+0.35);
  }
 }
 async function startCompass(){
  if(typeof DeviceOrientationEvent!=="undefined" && DeviceOrientationEvent.requestPermission){
   try{await DeviceOrientationEvent.requestPermission();}catch(e){}
  }
- document.getElementById("dirText").innerText="Phone ko haathi ki taraf ghumao 🧭";
  window.addEventListener("deviceorientationabsolute",updateDir,true);
  window.addEventListener("deviceorientation",updateDir,true);
 }
 function updateDir(e){
+ if(eLat) return;
  let h=null;
  if(e.webkitCompassHeading!==undefined) h=e.webkitCompassHeading;
  else if(e.alpha!==null) h=360-e.alpha;
@@ -128,16 +163,10 @@ function saveHome(){
   alert("Ghar ki location save ho gayi");
  },function(){alert("Location on karo aur Allow dabao");});
 }
-function homeMeters(){
- let hLat=localStorage.getItem("homeLat"), hLon=localStorage.getItem("homeLon");
- if(!hLat||!lat) return -1;
- let R=6371000, dLat=(lat-hLat)*Math.PI/180, dLon=(lon-hLon)*Math.PI/180;
- let a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(hLat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
- return Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)));
-}
 function homeDistance(){
- let d=homeMeters();
- if(d<0) return "";
+ let hLat=localStorage.getItem("homeLat"), hLon=localStorage.getItem("homeLon");
+ if(!hLat||!lat) return "";
+ let d=metersBetween(lat,lon,hLat,hLon);
  return d>=1000 ? (d/1000).toFixed(1)+" km" : d+" meter";
 }
 function showPhoto(){
@@ -147,15 +176,10 @@ function showPhoto(){
 function getLocation(){
  navigator.geolocation.getCurrentPosition(function(p){
   lat=p.coords.latitude; lon=p.coords.longitude;
-  let hd=homeDistance(), hm=homeMeters();
-  document.getElementById("loc").innerText="Location mil gayi: "+lat+", "+lon+(hd?" | Ghar se "+hd+" door":"");
-  if(hm>=0 && hm<=500){
-   document.getElementById("warn").innerText="⚠️ KHATRA! Ye jagah ghar se sirf "+hd+" door hai!";
-   if(navigator.vibrate) navigator.vibrate([500,200,500]);
-  }else{
-   document.getElementById("warn").innerText="";
-  }
-  document.getElementById("map").src="https://www.openstreetmap.org/export/embed.html?bbox="+(lon-0.02)+","+(lat-0.02)+","+(lon+0.02)+","+(lat+0.02)+"&layer=mapnik&marker="+lat+","+lon;
+  document.getElementById("loc").innerText="Location mil gayi: "+lat+", "+lon;
+  map.setView([lat,lon],16);
+  if(myMark) map.removeLayer(myMark);
+  myMark=L.marker([lat,lon]).addTo(map).bindPopup("📍 Aap yaha ho").openPopup();
  },function(){alert("Location on karo aur Allow dabao");});
 }
 function makeMsg(){
@@ -164,10 +188,11 @@ function makeMsg(){
  msg+="Naam: "+document.getElementById("name").value+"\n";
  msg+="Gaon: "+document.getElementById("village").value+"\n";
  msg+="Haathi: "+document.getElementById("count").value+"\n";
- msg+=document.getElementById("dist").value+", "+document.getElementById("dir").value+"\n";
+ msg+=(autoDist||document.getElementById("dist").value)+", "+document.getElementById("dir").value+"\n";
  let hd=homeDistance();
  if(hd) msg+="Report karne wala ghar se "+hd+" door hai\n";
- if(lat) msg+="Location: https://maps.google.com/?q="+lat+","+lon;
+ if(eLat) msg+="Haathi ki jagah: https://maps.google.com/?q="+eLat+","+eLon+"\n";
+ if(lat) msg+="Meri location: https://maps.google.com/?q="+lat+","+lon;
  return msg;
 }
 function sendWhatsApp(){window.open("https://wa.me/?text="+encodeURIComponent(makeMsg()));}
