@@ -2,27 +2,52 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gaj-Prahari Wadrafnagar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaj-Prahari</title>
 <style>
-body{margin:0;font-family:sans-serif;background:linear-gradient(#14532d,#166534,#052e16);color:white;text-align:center;padding:20px}
-.card{background:rgba(255,255,255,.12);border:2px solid #86efac;border-radius:24px;padding:28px 18px;margin-top:30px}
-h1{font-size:38px;margin:10px 0}
-p{font-size:18px;color:#dcfce7}
-button{display:block;width:100%;padding:18px;margin:14px 0;font-size:20px;font-weight:bold;border:none;border-radius:16px;background:#22c55e;color:white}
-button:active{background:#15803d}
-.emoji{font-size:70px}
+body{font-family:sans-serif;background:#e8f5e9;margin:0;padding:20px;text-align:center}
+h1{color:#1b5e20}
+input,select{width:90%;padding:14px;margin:8px 0;font-size:17px;border-radius:10px;border:1px solid #999}
+button{width:95%;padding:16px;margin:10px 0;font-size:18px;border:0;border-radius:12px;background:#2e7d32;color:white}
+.wa{background:#25d366}
+iframe{width:95%;height:300px;border:0;border-radius:12px;margin-top:10px}
 </style>
 </head>
 <body>
-<div class="card">
-<div class="emoji">🐘🌿</div>
-<h1>Gaj-Prahari</h1>
-<p>Wadrafnagar, Chhattisgarh</p>
-<p>Haathi se suraksha, gaon ki suraksha</p>
-<button onclick="alert('Demo: Haathi gaon se 3 km door hai')">🐘 1. Haathi Kaha Hai</button>
-<button onclick="alert('Savdhan! Demo alert hai')">⚠️ 2. Suraksha Salah</button>
-<button onclick="alert('Report mil gayi, dhanyavaad')">📢 3. Report Karein</button>
-</div>
+<h1>🐘 Gaj-Prahari</h1>
+<p>Haathi dikhe to turant report karo</p>
+
+<input id="name" placeholder="Aapka naam">
+<input id="village" placeholder="Gaon ka naam">
+<select id="count">
+<option>1 Haathi</option>
+<option>2-5 Haathi</option>
+<option>5 se zyada Haathi</option>
+</select>
+
+<button onclick="getLocation()">📍 Meri Location Lo</button>
+<p id="loc">Location abhi nahi li</p>
+<iframe id="map" src="https://www.openstreetmap.org/export/embed.html?bbox=81.5,23.5,82.5,24.5&layer=mapnik"></iframe>
+
+<button class="wa" onclick="sendWhatsApp()">💬 WhatsApp Par Alert Bhejo</button>
+
+<script>
+let lat="", lon="";
+function getLocation(){
+ navigator.geolocation.getCurrentPosition(function(p){
+  lat=p.coords.latitude; lon=p.coords.longitude;
+  document.getElementById("loc").innerText="Location mil gayi: "+lat+", "+lon;
+  document.getElementById("map").src="https://www.openstreetmap.org/export/embed.html?bbox="+(lon-0.02)+","+(lat-0.02)+","+(lon+0.02)+","+(lat+0.02)+"&layer=mapnik&marker="+lat+","+lon;
+ },function(){alert("Location on karo aur Allow dabao");});
+}
+function sendWhatsApp(){
+ let msg="🐘 Gaj-Prahari Alert!%0A";
+ msg+="Naam: "+document.getElementById("name").value+"%0A";
+ msg+="Gaon: "+document.getElementById("village").value+"%0A";
+ msg+="Haathi: "+document.getElementById("count").value+"%0A";
+ if(lat){msg+="Location: https://maps.google.com/?q="+lat+","+lon;}
+ window.open("https://wa.me/?text="+msg);
+}
+</script>
 </body>
 </html>
