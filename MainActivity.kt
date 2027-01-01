@@ -129,7 +129,9 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
 @Composable
 fun OpenStreetMap(modifier: Modifier = Modifier) {
-    val mapView = remember {
+    val mapView = rememberval context = androidx.compose.ui.platform.LocalContext.current
+val mapView = remember {
+    MapView(context).apply { {
         MapView(androidx.compose.ui.platform.LocalContext.current).apply {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
