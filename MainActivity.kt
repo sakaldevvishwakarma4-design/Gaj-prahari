@@ -14,12 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.platform.LocalContext
-import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
-import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.MapView
 
 private val Forest = Color(0xFF174B35)
 private val Pale = Color(0xFFEAF3EC)
@@ -27,7 +21,6 @@ private val Pale = Color(0xFFEAF3EC)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Configuration.getInstance().userAgentValue = packageName
         setContent { GajPrahariApp() }
     }
 }
@@ -78,22 +71,11 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
 @Composable
 fun OpenStreetMap(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val mapView = remember {
-        MapView(context).apply {
-            setTileSource(TileSourceFactory.MAPNIK)
-            setMultiTouchControls(true)
-            controller.setZoom(12.0)
-            controller.setCenter(GeoPoint(23.45, 83.00))
-        }
-    }
-
-    AndroidView(factory = { mapView }, modifier = modifier)
-
-    DisposableEffect(mapView) {
-        mapView.onResume()
-        onDispose { mapView.onPause() }
-    }
+    Text(
+        "नक्शा जल्द उपलब्ध होगा।",
+        modifier = modifier.padding(16.dp),
+        fontSize = 18.sp
+    )
 }
 
 @Composable
