@@ -5,7 +5,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -16,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.platform.LocalContext
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -27,12 +27,8 @@ private val Pale = Color(0xFFEAF3EC)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         Configuration.getInstance().userAgentValue = packageName
-
-        setContent {
-            GajPrahariApp()
-        }
+        setContent { GajPrahariApp() }
     }
 }
 
@@ -40,30 +36,13 @@ class MainActivity : ComponentActivity() {
 fun GajPrahariApp() {
     var tab by remember { mutableIntStateOf(0) }
 
-    MaterialTheme(
-        colorScheme = lightColorScheme(primary = Forest)
-    ) {
+    MaterialTheme(colorScheme = lightColorScheme(primary = Forest)) {
         Scaffold(
             bottomBar = {
                 NavigationBar {
-                    NavigationBarItem(
-                        selected = tab == 0,
-                        onClick = { tab = 0 },
-                        icon = { Icon(Icons.Default.Home, null) },
-                        label = { Text("होम") }
-                    )
-                    NavigationBarItem(
-                        selected = tab == 1,
-                        onClick = { tab = 1 },
-                        icon = { Icon(Icons.Default.Report, null) },
-                        label = { Text("रिपोर्ट") }
-                    )
-                    NavigationBarItem(
-                        selected = tab == 2,
-                        onClick = { tab = 2 },
-                        icon = { Icon(Icons.Default.Shield, null) },
-                        label = { Text("सुरक्षा") }
-                    )
+                    NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Default.Home, null) }, label = { Text("होम") })
+                    NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Default.Report, null) }, label = { Text("रिपोर्ट") })
+                    NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Default.Shield, null) }, label = { Text("सुरक्षा") })
                 }
             }
         ) { padding ->
@@ -78,61 +57,30 @@ fun GajPrahariApp() {
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxSize().padding(16.dp)
-    ) {
-        Text(
-            "🐘 गज प्रहरी",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = Forest
-        )
-
+    Column(modifier.fillMaxSize().padding(16.dp)) {
+        Text("🐘 गज प्रहरी", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Forest)
         Text("गांव की सुरक्षा, सबकी जिम्मेदारी")
-
         Spacer(Modifier.height(12.dp))
-
-        Text(
-            "भगवानपुर • वाड्रफनगर • बलरामपुर",
-            fontWeight = FontWeight.Bold,
-            color = Forest
-        )
-
+        Text("भगवानपुर • वाड्रफनगर • बलरामपुर", fontWeight = FontWeight.Bold, color = Forest)
         Spacer(Modifier.height(12.dp))
-
-        Card(
-            colors = CardDefaults.cardColors(
-                containerColor = Pale
-            )
-        ) {
+        Card(colors = CardDefaults.cardColors(containerColor = Pale)) {
             Column(Modifier.padding(12.dp)) {
                 Text("हाथी की स्थिति")
-                Text("अभी कोई सत्यापित लाइव अलर्ट उपलब्ध नहीं है।")
+                Text("अभी कोई सत्यापित लाइव हाथी अलर्ट उपलब्ध नहीं है।")
             }
         }
-
         Spacer(Modifier.height(12.dp))
-
-        Text(
-            "क्षेत्र का नक्शा",
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp
-        )
-
+        Text("क्षेत्र का नक्शा", fontWeight = FontWeight.Bold, fontSize = 20.sp)
         Spacer(Modifier.height(8.dp))
-
-        OpenStreetMap(
-            Modifier.fillMaxWidth().weight(1f)
-        )
+        OpenStreetMap(Modifier.fillMaxWidth().weight(1f))
     }
 }
 
 @Composable
 fun OpenStreetMap(modifier: Modifier = Modifier) {
-    val mapView = rememberval context = androidx.compose.ui.platform.LocalContext.current
-val mapView = remember {
-    MapView(context).apply { {
-        MapView(androidx.compose.ui.platform.LocalContext.current).apply {
+    val context = LocalContext.current
+    val mapView = remember {
+        MapView(context).apply {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
             controller.setZoom(12.0)
@@ -140,30 +88,18 @@ val mapView = remember {
         }
     }
 
-    AndroidView(
-        factory = { mapView },
-        modifier = modifier
-    )
+    AndroidView(factory = { mapView }, modifier = modifier)
 
     DisposableEffect(mapView) {
         mapView.onResume()
-        onDispose {
-            mapView.onPause()
-        }
+        onDispose { mapView.onPause() }
     }
 }
 
 @Composable
 fun ReportScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxSize().padding(18.dp)
-    ) {
-        Text(
-            "हाथी दिखने की रिपोर्ट",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = Forest
-        )
+    Column(modifier.fillMaxSize().padding(18.dp)) {
+        Text("हाथी दिखने की रिपोर्ट", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Forest)
         Text("सुरक्षित दूरी से हाथी की सूचना दर्ज करें।")
         Spacer(Modifier.height(12.dp))
         Text("रिपोर्ट भेजने की सुविधा अगले चरण में जोड़ी जाएगी।")
@@ -172,15 +108,8 @@ fun ReportScreen(modifier: Modifier = Modifier) {
 
 @Composable
 fun SafetyScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxSize().padding(18.dp)
-    ) {
-        Text(
-            "सुरक्षा निर्देश",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = Forest
-        )
+    Column(modifier.fillMaxSize().padding(18.dp)) {
+        Text("सुरक्षा निर्देश", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Forest)
         Spacer(Modifier.height(12.dp))
         Text("1. हाथी से सुरक्षित दूरी बनाए रखें।")
         Text("2. हाथी को घेरने या भगाने की कोशिश न करें।")
