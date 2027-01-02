@@ -4,7 +4,7 @@ package `in`.gajprahari.app
 import android.os.Bundle
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -70,66 +70,26 @@ fun GajPrahariApp() {
 }
 
 @Composable
-fun MapView(
-    modifier: Modifier = Modifier,
-    onLocationSelected: (String) -> Unit = {}
-) {
-    val html = """
-        <!DOCTYPE html>
-        <html>
-        <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-        <style>
-        html,body,#map { height:100%; margin:0; }
-        </style>
-        </head>
-        <body>
-        <div id="map"></div>
-        <script>
-        var map = L.map('map').setView([23.55,83.35],10);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-          attribution:'© OpenStreetMap contributors',
-          maxZoom:19
-        }).addTo(map);
-        var marker;
-        map.on('click',function(e){
-          if(marker) map.removeLayer(marker);
-          marker=L.marker(e.latlng).addTo(map);
-          Android.onMapClick(e.latlng.lat,e.latlng.lng);
-        });
-        </script>
-        </body>
-        </html>
-    """.trimIndent()
-
+fun MapView(modifier: Modifier = Modifier) {
     AndroidView(
         modifier = modifier,
         factory = { context ->
             WebView(context).apply {
+                setBackgroundColor(android.graphics.Color.WHITE)
+
                 settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.loadsImagesAutomatically = true
+                settings.useWideViewPort = true
+                settings.loadWithOverviewMode = true
+                settings.javaScriptCanOpenWindowsAutomatically = true
+
                 webViewClient = WebViewClient()
-                addJavascriptInterface(
-                    object {
-                        @JavascriptInterface
-                        fun onMapClick(lat: Double, lon: Double) {
-                            post {
-                                onLocationSelected(
-                                    "अक्षांश: %.5f, देशांतर: %.5f".format(lat, lon)
-                                )
-                            }
-                        }
-                    },
-                    "Android"
-                )
-                loadDataWithBaseURL(
-                    "https://www.openstreetmap.org/",
-                    html,
-                    "text/html",
-                    "UTF-8",
-                    null
+                webChromeClient = WebChromeClient()
+
+                loadUrl(
+                    "https://www.openstreetmap.org/" +
+                    "?mlat=23.55&mlon=83.35#map=10/23.55/83.35"
                 )
             }
         }
@@ -152,19 +112,26 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             color = Forest
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
+
         Card(
-            colors = CardDefaults.cardColors(containerColor = Pale)
-        ) {
-            Text(
-                "हाथी की स्थिति: अभी कोई सत्यापित लाइव अलर्ट नहीं है।",
-                modifier = Modifier.padding(12.dp)
+            colors = CardDefaults.cardColors(
+                containerColor = Pale
             )
+        ) {
+            Column(Modifier.padding(12.dp)) {
+                Text("हाथी की स्थिति", fontWeight = FontWeight.Bold)
+                Text("अभी कोई सत्यापित लाइव हाथी अलर्ट उपलब्ध नहीं है।")
+            }
         }
+
         Spacer(Modifier.height(12.dp))
         Text("क्षेत्र का नक्शा", fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        MapView(Modifier.fillMaxWidth().weight(1f))
+
+        MapView(
+            Modifier.fillMaxWidth().weight(1f)
+        )
     }
 }
 
@@ -179,7 +146,7 @@ fun ReportScreen(modifier: Modifier = Modifier) {
         modifier.fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
             "हाथी दिखने की रिपोर्ट",
@@ -187,25 +154,27 @@ fun ReportScreen(modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             color = Forest
         )
-        Text("नक्शे पर हाथी दिखने की जगह चुनें।")
+
+        Text("हाथी दिखने की जगह का विवरण भरें।")
+
         MapView(
-            Modifier.fillMaxWidth().height(260.dp)
-        ) { selected ->
-            location = selected
-        }
+            Modifier.fillMaxWidth().height(300.dp)
+        )
 
         OutlinedTextField(
             value = location,
             onValueChange = { location = it },
-            label = { Text("हाथी की लोकेशन") },
+            label = { Text("हाथी कहाँ देखा गया?") },
             modifier = Modifier.fillMaxWidth()
         )
+
         OutlinedTextField(
             value = count,
             onValueChange = { count = it },
             label = { Text("कितने हाथी देखे गए?") },
             modifier = Modifier.fillMaxWidth()
         )
+
         OutlinedTextField(
             value = details,
             onValueChange = { details = it },
@@ -213,14 +182,16 @@ fun ReportScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth(),
             minLines = 2
         )
+
         Button(
             onClick = {
-                message = if (location.isBlank() ||
+                message = if (
+                    location.isBlank() ||
                     count.toIntOrNull()?.let { it > 0 } != true
                 ) {
-                    "सही लोकेशन और हाथियों की संख्या भरें।"
+                    "सही स्थान और संख्या भरें।"
                 } else {
-                    "रिपोर्ट की जानकारी तैयार है। ऑनलाइन भेजने की सुविधा अभी बाकी है।"
+                    "रिपोर्ट तैयार है। ऑनलाइन भेजने की सुविधा अभी बाकी है।"
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -229,6 +200,7 @@ fun ReportScreen(modifier: Modifier = Modifier) {
             Spacer(Modifier.width(8.dp))
             Text("रिपोर्ट भेजें")
         }
+
         if (message.isNotEmpty()) {
             Text(message, color = Forest)
         }
