@@ -1,4 +1,4 @@
-package in.gajprahari.app
+package `in`.gajprahari.app
 
 import android.os.Bundle
 import android.net.Uri
