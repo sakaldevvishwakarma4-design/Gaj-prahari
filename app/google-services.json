@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "791923703327",
+    "project_id": "gaj-prahari",
+    "storage_bucket": "gaj-prahari.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:791923703327:android:4024b0d25039802cbd9f2a",
+        "android_client_info": {
+          "package_name": "in.gajprahari.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDk86nGqxhNPCQ8rUbmUmX19LjuVzqR8Bs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
